@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gissa: AI-genererad eller äkta?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #ddd6fe 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .quiz-box {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #4f46e5;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #c7d2fe;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .image-container {
+            background: #f3f4f6;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            max-width: 300px;
+            padding: 20px 30px;
+            font-size: 1.3em;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-ai {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-ai:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .btn-real {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-real:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .btn-next {
+            background: #4f46e5;
+            color: white;
+            max-width: 200px;
+        }
+
+        .btn-next:hover {
+            background: #4338ca;
+        }
+
+        .answer-box {
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 3px solid;
+        }
+
+        .answer-box.correct {
+            background: #d1fae5;
+            border-color: #10b981;
+        }
+
+        .answer-box.wrong {
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+
+        .answer-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .answer-box.correct .answer-header {
+            color: #059669;
+        }
+
+        .answer-box.wrong .answer-header {
+            color: #dc2626;
+        }
+
+        .answer-text {
+            text-align: center;
+            font-size: 1.1em;
+            color: #374151;
+            margin-bottom: 10px;
+        }
+
+        .explanation {
+            text-align: center;
+            color: #4b5563;
+            line-height: 1.6;
+        }
+
+        .score-box {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .score-box p {
+            font-size: 1.2em;
+            color: #4b5563;
+        }
+
+        .score-box span {
+            font-weight: bold;
+            color: #4f46e5;
+        }
+
+        .final-screen {
+            text-align: center;
+            padding: 60px 30px;
+        }
+
+        .final-screen h1 {
+            font-size: 2.5em;
+            color: #1f2937;
+            margin-bottom: 20px;
+        }
+
+        .final-score {
+            font-size: 4em;
+            font-weight: bold;
+            color: #4f46e5;
+            margin-bottom: 20px;
+        }
+
+        .final-message {
+            font-size: 1.3em;
+            color: #6b7280;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="quiz-box">
+            <!-- Quiz Screen -->
+            <div id="quizScreen">
+                <div class="header">
+                    <h1>Gissa: AI-genererad eller äkta?</h1>
+                    <p id="progress">Bild 1 av 7</p>
+                </div>
+                
+                <div class="content">
+                    <div class="image-container">
+                        <img id="quizImage" src="" alt="Quiz bild">
+                    </div>
+
+                    <!-- Buttons (shown before answer) -->
+                    <div id="buttonContainer" class="buttons">
+                        <button class="btn btn-ai" onclick="makeGuess(true)">AI-genererad</button>
+                        <button class="btn btn-real" onclick="makeGuess(false)">Äkta foto</button>
+                    </div>
+
+                    <!-- Answer (shown after guess) -->
+                    <div id="answerContainer" class="hidden">
+                        <div id="answerBox" class="answer-box">
+                            <div class="answer-header">
+                                <span id="answerIcon"></span>
+                                <span id="answerResult"></span>
+                            </div>
+                            <p class="answer-text">
+                                <strong>Rätt svar:</strong> <span id="correctAnswer"></span>
+                            </p>
+                            <p class="explanation" id="explanation"></p>
+                        </div>
+
+                        <div class="score-box">
+                            <p>Poäng: <span id="currentScore">0 / 0</span></p>
+                        </div>
+
+                        <div class="buttons">
+                            <button class="btn btn-next" onclick="nextImage()">
+                                <span id="nextButtonText">Nästa bild</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Final Screen -->
+            <div id="finalScreen" class="hidden">
+                <div class="final-screen">
+                    <h1>Quiz avslutat!</h1>
+                    <div class="final-score" id="finalScore">0 / 7</div>
+                    <p class="final-message" id="finalMessage"></p>
+                    <button class="btn btn-next" onclick="restart()">Spela igen</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // INSTRUKTIONER FÖR ATT LÄGGA TILL DINA EGNA BILDER:
+        // 1. Ladda upp dina bilder till en bildserver (t.ex. Imgur - imgur.com)
+        // 2. Ersätt URL:erna i 'imageUrl' nedan med länkarna till dina faktiska bilder
+        // 3. Ändra 'isAI' till true om bilden är AI-genererad, false om den är äkta
+        // 4. Skriv en förklaring i 'explanation'
+
+        const images = [
+            {
+                imageUrl: 'https://res.cloudinary.com/dcfic7tnn/image/upload/v1770296149/12_05_25_ad1f9253ae3b7ed4b77dec3675a8ec28_r8fgb9.jpg',
+                isAI: false,
+                explanation: 'Detta är ett riktigt fotografi. "Perfect in Pink." Foto: Aaron Stidwel. Licens: CC BY 2.0.'
+            },
+            {
+                imageUrl: 'https://res.cloudinary.com/dcfic7tnn/image/upload/v1770296149/12_05_25_a44ac68bc5f66afa487d4cb586be5a4e_rlbhhb.webp',
+                isAI: true,
+                explanation: 'AI-genererad bild.'
+            },
+            {
+                imageUrl: 'https://res.cloudinary.com/dcfic7tnn/image/upload/v1770296150/12_05_25_bbce3e551e50cefabe4d66af26cdc8d5_yx188x.jpg',
+                isAI: true,
+                explanation: 'AI-genererad bild.'
+            },
+            {
+                imageUrl: 'https://res.cloudinary.com/dcfic7tnn/image/upload/v1770296149/12_05_25_24a9336bbaa589c0adb8b3ff3155c2f7_cueggg.jpg',
+                isAI: true,
+                explanation: 'AI-genererad bild.'
+            },
+            {
+                imageUrl: 'https://res.cloudinary.com/dcfic7tnn/image/upload/v1770296150/12_05_25_eca8606efb8bffb9906a0d9cee82be34_fdkoug.jpg',
+                isAI: true,
+                explanation: 'Denna bild är AI-genererad.'
+            },
+            {
+                imageUrl: 'https://res.cloudinary.com/dcfic7tnn/image/upload/v1770296149/12_05_25_7caf72400f77ca257e20e1af4ce3c009_p9lvlm.avif',
+                isAI: true,
+                explanation: 'AI-genererad bild.'
+            },
+            {
+                imageUrl: 'https://res.cloudinary.com/dcfic7tnn/image/upload/v1770296150/12_05_25_343cec8b53464b1e4ac8879f13fee30b_m9tsld.jpg',
+                isAI: false,
+                explanation: 'Detta är ett riktigt fotografi. "Mirror to the sky." Foto: Alosh Bennett. Licens: CC BY 2.0.'
+            }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+
+        function loadImage() {
+            const img = images[currentIndex];
+            document.getElementById('quizImage').src = img.imageUrl;
+            document.getElementById('progress').textContent = `Bild ${currentIndex + 1} av ${images.length}`;
+        }
+
+        function makeGuess(guessIsAI) {
+            const isCorrect = guessIsAI === images[currentIndex].isAI;
+            
+            if (isCorrect) {
+                score++;
+            }
+
+            // Hide buttons, show answer
+            document.getElementById('buttonContainer').classList.add('hidden');
+            document.getElementById('answerContainer').classList.remove('hidden');
+
+            // Set answer styling
+            const answerBox = document.getElementById('answerBox');
+            answerBox.className = 'answer-box ' + (isCorrect ? 'correct' : 'wrong');
+
+            // Set result text
+            document.getElementById('answerResult').textContent = isCorrect ? 'Rätt!' : 'Fel!';
+            document.getElementById('answerIcon').textContent = isCorrect ? '✓' : '✗';
+            
+            // Set correct answer
+            document.getElementById('correctAnswer').textContent = 
+                images[currentIndex].isAI ? 'AI-genererad' : 'Äkta foto';
+            
+            // Set explanation
+            document.getElementById('explanation').textContent = images[currentIndex].explanation;
+
+            // Update score
+            document.getElementById('currentScore').textContent = `${score} / ${currentIndex + 1}`;
+
+            // Update next button text
+            document.getElementById('nextButtonText').textContent = 
+                currentIndex < images.length - 1 ? 'Nästa bild' : 'Se resultat';
+        }
+
+        function nextImage() {
+            if (currentIndex < images.length - 1) {
+                currentIndex++;
+                document.getElementById('buttonContainer').classList.remove('hidden');
+                document.getElementById('answerContainer').classList.add('hidden');
+                loadImage();
+            } else {
+                showFinalScreen();
+            }
+        }
+
+        function showFinalScreen() {
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('finalScreen').classList.remove('hidden');
+            document.getElementById('finalScore').textContent = `${score} / ${images.length}`;
+
+            let message = '';
+            const percentage = score / images.length;
+            
+            if (percentage === 1) {
+                message = 'Perfekt! Du är en expert på att känna igen AI-bilder!';
+            } else if (percentage >= 0.7) {
+                message = 'Väldigt bra! Du har ett skarpt öga för detaljer.';
+            } else if (percentage >= 0.5) {
+                message = 'Bra jobbat! Med lite mer övning blir du ännu bättre.';
+            } else {
+                message = 'Det är svårt att avgöra! Fortsätt öva på att leta efter ledtrådar.';
+            }
+
+            document.getElementById('finalMessage').textContent = message;
+        }
+
+        function restart() {
+            currentIndex = 0;
+            score = 0;
+            document.getElementById('finalScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            document.getElementById('buttonContainer').classList.remove('hidden');
+            document.getElementById('answerContainer').classList.add('hidden');
+            loadImage();
+        }
+
+        // Start the quiz
+        loadImage();
+    </script>
+</body>
+</html>
